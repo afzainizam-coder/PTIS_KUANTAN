@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projek Sewaan Sekolah Daerah Kuantan</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        /* Tetapan asas untuk warna latar Skeuomorphism */
+        body {
+            background-color: #e0e5ec;
+            color: #4a5568;
+        }
+        /* Custom scrollbar untuk jadual */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e0e5ec; 
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #a3b1c6; 
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8b9bb4; 
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 font-sans selection:bg-blue-200">
+
+    <!-- Screen Loading -->
+    <div id="loading" class="flex min-h-[80vh] items-center justify-center">
+        <div class="bg-[#e0e5ec] shadow-[9px_9px_16px_rgb(163,177,198,0.6),-9px_-9px_16px_rgba(255,255,255,0.5)] rounded-3xl p-8 flex flex-col items-center gap-4">
+            <i data-lucide="database" class="w-10 h-10 animate-bounce text-blue-500"></i>
+            <h2 class="text-xl font-bold tracking-wider text-center">Memuatkan Data...<br><span class="text-sm font-normal text-gray-500">Sila tunggu sebentar</span></h2>
+        </div>
+    </div>
+
+    <!-- Dashboard Main Container (Hidden by default until data loads) -->
+    <div id="dashboard" class="max-w-7xl mx-auto space-y-8 hidden">
+        
+        <!-- Tajuk Dashboard & File Upload -->
+        <div class="bg-[#e0e5ec] shadow-[9px_9px_16px_rgb(163,177,198,0.6),-9px_-9px_16px_rgba(255,255,255,0.5)] rounded-3xl p-6 flex flex-col lg:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-4 w-full lg:w-auto">
+                <div class="p-4 rounded-full shadow-[inset_3px_3px_6px_rgb(163,177,198,0.6),inset_-3px_-3px_6px_rgba(255,255,255,0.5)] bg-[#e0e5ec]">
+                    <i data-lucide="school" class="w-8 h-8 text-blue-600"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-extrabold text-gray-800 tracking-tight">
+                        PROJEK SEWAAN SEKOLAH
+                    </h1>
+                    <p class="text-sm font-medium text-gray-500 mt-1">
+                        PPD Daerah Kuantan - Analisis Peranti
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Bahagian Muat Naik Fail Tempatan (Local CSV) -->
+            <div class="flex items-center gap-3 w-full lg:w-auto p-3 rounded-2xl shadow-[inset_4px_4px_8px_rgb(163,177,198,0.6),inset_-4px_-4px_8px_rgba(255,255,255,0.5)] bg-[#e0e5ec]">
+                <i data-lucide="upload-cloud" class="w-6 h-6 text-indigo-500 ml-2"></i>
+                <div class="flex-1">
+                    <label for="csv-upload" class="block text-xs font-bold text-gray-500 mb-1 cursor-pointer">MUAT NAIK FAIL CSV BARU</label>
+                    <input type="file" id="csv-upload" accept=".csv" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer transition-all" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Bento Layout: Scorecards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-[#e0e5ec] shadow-[9px_9px_16px_rgb(163,177,198,0.6),-9px_-9px_16px_rgba(255,255,255,0.5)] rounded-3xl p-6 flex items-center gap-6 border-l-4 border-blue-500">
+                <div class="p-4 rounded-2xl shadow-[inset_4px_4px_8px_rgb(163,177,198,0.6),inset_-4px_-4px_8px_rgba(255,255,255,0.5)] bg-[#e0e5ec]">
+                    <i data-lucide="monitor" class="w-8 h-8 text-blue-500"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-gray-500 uppercase tracking-wider">Jumlah PDT</p>
+                    <p id="score-pdt" class="text-4xl font-extrabold text-gray-800 mt-1">0</p>
+                </div>
+            </div>
+
+            <div class="bg-[#e0e5ec] shadow-[9px_9px_16px_rgb(163,177,198,0.6),-9px_-9px_16px_rgba(255,255,255,0.5)] rounded-3xl p-6 flex items-center gap-6 border-l-4 border-emerald-500">
+                <div class="p-4 rounded-2xl shadow-[inset_4px_4px_8px_rgb(163,177,198,0.6),inset_-4px_-4px_8px_rgba(255,255,255,0.5)] bg-[#e0e5ec]">
+                    <i data-lucide="tablet" class="w-8 h-8 text-emerald-500"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-gray-500 uppercase tracking-wider">Jumlah PDP</p>
+                    <p id="score-pdp" class="text-4xl font-extrabold text-gray-800 mt-1">0</p>
+                </div>
+            </div>
+
+            <div class="bg-[#e0e5ec] shadow-[9px_9px_16px_rgb(163,177,198,0.6),-9px_-9px_16px_rgba(255,255,255,0.5)] rounded-3xl p-6 flex items-center gap-6 border-l-4 border-purple-500">
+                <div class="p-4 rounded-2xl shadow-[inset_4px_4px_8px_rgb(163,177,198,0.6),inset_-4px_-4px_8px_rgba(255,255,255,0.5)] bg-[#e0e5ec]">
+                    <i data-lucide="smartphone" class="w-8 h-8 text-purple-500"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-gray-500 uppercase tracking-wider">Peranti Guru</p>
+                    <p id="score-peranti" class="text-4xl font-extrabold text-gray-800 mt-1">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bento Layout: Carian/Filters & Download -->
+        <div class="grid grid-cols-1 xl:grid-cols-4 gap-6">
+            <div class="bg-[#e0e5ec] shadow-[9px_9px_16px_rgb(163,177,198,0.6),-9px_-9px_16px_rgba(255,255,255,0.5)] rounded-3xl p-6 xl:col-span-3">
+                <div class="flex items-center gap-2 mb-6 text-gray-700">
+                    <i data-lucide="search" class="w-5 h-5"></i>
+                    <h2 class="text-lg font-bold">Penapis Data</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-2 ml-1">KOD SEKOLAH</label>
+                        <input type="text" id="filter-kod" placeholder="Cth: CBA4001" class="w-full bg-[#e0e5ec] shadow-[inset_4px_4px_8px_rgb(163,177,198,0.6),inset_-4px_-4px_8px_rgba(255,255,255,0.5)] rounded-xl p-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400/50 transition-all placeholder-gray-400" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-2 ml-1">NAMA SEKOLAH</label>
+                        <input type="text" id="filter-nama" placeholder="Cth: SK KUANTAN" class="w-full bg-[#e0e5ec] shadow-[inset_4px_4px_8px_rgb(163,177,198,0.6),inset_-4px_-4px_8px_rgba(255,255,255,0.5)] rounded-xl p-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400/50 transition-all placeholder-gray-400" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-2 ml-1">NAMA PENYELARAS ICT</label>
+                        <input type="text" id="filter-penyelaras" placeholder="Nama Guru..." class="w-full bg-[#e0e5ec] shadow-[inset_4px_4px_8px_rgb(163,177,198,0.6),inset_-4px_-4px_8px_rgba(255,255,255,0.5)] rounded-xl p-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400/50 transition-all placeholder-gray-400" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-2 ml-1">NAMA PTIS SELIAAN</label>
+                        <input type="text" id="filter-ptis" placeholder="Nama PTIS..." class="w-full bg-[#e0e5ec] shadow-[inset_4px_4px_8px_rgb(163,177,198,0.6),inset_-4px_-4px_8px_rgba(255,255,255,0.5)] rounded-xl p-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400/50 transition-all placeholder-gray-400" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-2 ml-1">BIL. PDT</label>
+                        <input type="number" id="filter-pdt" placeholder="Semua" class="w-full bg-[#e0e5ec] shadow-[inset_4px_4px_8px_rgb(163,177,198,0.6),inset_-4px_-4px_8px_rgba(255,255,255,0.5)] rounded-xl p-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400/50 transition-all placeholder-gray-400" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-2 ml-1">BIL. PDP</label>
+                        <input type="number" id="filter-pdp" placeholder="Semua" class="w-full bg-[#e0e5ec] shadow-[inset_4px_4px_8px_rgb(163,177,198,0.6),inset_-4px_-4px_8px_rgba(255,255,255,0.5)] rounded-xl p-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400/50 transition-all placeholder-gray-400" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-2 ml-1">BIL. PERANTI GURU</label>
+                        <input type="number" id="filter-peranti" placeholder="Semua" class="w-full bg-[#e0e5ec] shadow-[inset_4px_4px_8px_rgb(163,177,198,0.6),inset_-4px_-4px_8px_rgba(255,255,255,0.5)] rounded-xl p-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400/50 transition-all placeholder-gray-400" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-6 justify-between">
+                <div class="bg-[#e0e5ec] shadow-[9px_9px_16px_rgb(163,177,198,0.6),-9px_-9px_16px_rgba(255,255,255,0.5)] rounded-3xl p-6 flex flex-col items-center justify-center text-center h-full">
+                    <h3 class="text-sm font-bold text-gray-500 mb-2">Pangkalan Data</h3>
+                    <p id="record-count" class="text-4xl font-extrabold text-blue-600 mb-4">0</p>
+                    <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">Rekod Ditemui</p>
+                </div>
+                
+                <button id="btn-download" class="w-full bg-[#e0e5ec] shadow-[5px_5px_10px_rgb(163,177,198,0.6),-5px_-5px_10px_rgba(255,255,255,0.5)] rounded-xl p-4 font-bold text-blue-600 hover:text-blue-700 active:shadow-[inset_4px_4px_8px_rgb(163,177,198,0.6),inset_-4px_-4px_8px_rgba(255,255,255,0.5)] transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="download" class="w-5 h-5"></i>
+                    <span>Muat Turun Excel</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bento Layout: Jadual Data -->
+        <div class="bg-[#e0e5ec] shadow-[9px_9px_16px_rgb(163,177,198,0.6),-9px_-9px_16px_rgba(255,255,255,0.5)] rounded-3xl p-6 overflow-hidden">
+            <div class="flex items-center gap-2 mb-6 text-gray-700">
+                <i data-lucide="database" class="w-5 h-5"></i>
+                <h2 class="text-lg font-bold">Senarai Sekolah & Maklumat ICT</h2>
+            </div>
+
+            <div class="bg-[#e0e5ec] shadow-[inset_5px_5px_10px_rgb(163,177,198,0.6),inset_-5px_-5px_10px_rgba(255,255,255,0.5)] rounded-2xl overflow-x-auto max-h-[500px]">
+                <table class="w-full text-left border-collapse">
+                    <thead class="sticky top-0 bg-[#e0e5ec] shadow-sm z-10">
+                        <tr>
+                            <th class="p-4 border-b border-gray-300 text-xs font-bold text-gray-500 uppercase tracking-wider whitespace-nowrap">Kod Sekolah</th>
+                            <th class="p-4 border-b border-gray-300 text-xs font-bold text-gray-500 uppercase tracking-wider whitespace-nowrap min-w-[200px]">Nama Sekolah</th>
+                            <th class="p-4 border-b border-gray-300 text-xs font-bold text-gray-500 uppercase tracking-wider whitespace-nowrap">Guru Penyelaras ICT</th>
+                            <th class="p-4 border-b border-gray-300 text-xs font-bold text-gray-500 uppercase tracking-wider whitespace-nowrap">PTIS Seliaan</th>
+                            <th class="p-4 border-b border-gray-300 text-xs font-bold text-gray-500 uppercase tracking-wider text-center">PDT</th>
+                            <th class="p-4 border-b border-gray-300 text-xs font-bold text-gray-500 uppercase tracking-wider text-center">PDP</th>
+                            <th class="p-4 border-b border-gray-300 text-xs font-bold text-gray-500 uppercase tracking-wider text-center">Peranti Guru</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- Data will be injected here via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Logik JavaScript (Vanilla JS) -->
+    <script>
+        // Init Lucide Icons
+        lucide.createIcons();
+
+        // Fallback URL jika pengguna tidak memuat naik fail
+        const sheetUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTd7S-dyb-OWLj2ZZL9wk7LL2a30SlO0BIlyxo0g18ZKApShFTdnwXcAyO2SnkkQkkS9cxIy91vMC6B/pub?output=csv";
+        
+        let rawData = [];
+        let filteredData = [];
+
+        // Fungsi parse CSV
+        function parseCSV(str) {
+            const arr = [];
+            let quote = false;
+            let row = 0, col = 0, c = 0;
+            for (; c < str.length; c++) {
+                let cc = str[c], nc = str[c + 1];
+                arr[row] = arr[row] || [];
+                arr[row][col] = arr[row][col] || '';
+                if (cc === '"' && quote && nc === '"') { arr[row][col] += cc; ++c; continue; }
+                if (cc === '"') { quote = !quote; continue; }
+                if (cc === ',' && !quote) { ++col; continue; }
+                if (cc === '\r' && nc === '\n' && !quote) { ++row; col = 0; ++c; continue; }
+                if (cc === '\n' && !quote) { ++row; col = 0; continue; }
+                if (cc === '\r' && !quote) { ++row; col = 0; continue; }
+                arr[row][col] += cc;
+            }
+            return arr;
+        }
+
+        // Fungsi memproses teks CSV kepada JSON Object menggunakan Pengesanan Pengepala (Header) Pintar
+        function processCSVData(csvText) {
+            const parsed = parseCSV(csvText);
+            
+            if (parsed.length > 1) {
+                // Pengesanan Pintar: Cari baris yang mengandungi 'KOD SEKOLAH' sebagai baris pengepala (header)
+                let headerRowIndex = 0;
+                for (let i = 0; i < Math.min(10, parsed.length); i++) {
+                    const rowContent = parsed[i].map(c => String(c).toUpperCase().trim());
+                    if (rowContent.includes('KOD SEKOLAH') || rowContent.includes('KODSEKOLAH')) {
+                        headerRowIndex = i;
+                        break;
+                    }
+                }
+
+                // Ambil Headers & standardkan format
+                const headers = parsed[headerRowIndex].map(h => h ? String(h).trim().toUpperCase() : '');
+                
+                // Proses baris-baris selebihnya
+                rawData = parsed.slice(headerRowIndex + 1).map(row => {
+                    const obj = {};
+                    headers.forEach((header, index) => {
+                        if(header) { // abaikan lajur tanpa nama
+                            obj[header] = row[index] ? row[index].trim() : '';
+                        }
+                    });
+                    return obj;
+                }).filter(row => row['KOD SEKOLAH'] && row['KOD SEKOLAH'] !== ''); // Buang baris kosong / ringkasan
+
+                filteredData = [...rawData];
+                
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+                
+                updateUI();
+            } else {
+                showError("Fail CSV tidak mempunyai format yang betul atau kosong.");
+            }
+        }
+
+        // Ambil Data melalui URL secara asingan (Default load)
+        async function loadDataFromUrl() {
+            try {
+                const response = await fetch(sheetUrl);
+                if (!response.ok) throw new Error("Gagal mengambil data pautan.");
+                const csvText = await response.text();
+                processCSVData(csvText);
+            } catch (err) {
+                console.error(err);
+                showError("Tidak dapat memuat turun data lalai. Anda boleh memuat naik fail CSV secara manual.");
+                // Tetap tunjukkan dashboard supaya fungsi muat naik masih boleh diakses
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+            }
+        }
+
+        // Tunjukkan Ralat
+        function showError(msg) {
+            const loader = document.getElementById('loading');
+            loader.innerHTML = `
+                <div class="bg-[#e0e5ec] shadow-[9px_9px_16px_rgb(163,177,198,0.6),-9px_-9px_16px_rgba(255,255,255,0.5)] rounded-3xl p-8 text-red-500 max-w-md text-center">
+                    <h2 class="text-xl font-bold mb-2">Perhatian</h2>
+                    <p class="text-gray-600 mb-4">${msg}</p>
+                    <button onclick="location.reload()" class="bg-[#e0e5ec] shadow-[5px_5px_10px_rgb(163,177,198,0.6),-5px_-5px_10px_rgba(255,255,255,0.5)] px-4 py-2 rounded-xl text-blue-600 font-bold active:shadow-[inset_4px_4px_8px_rgb(163,177,198,0.6),inset_-4px_-4px_8px_rgba(255,255,255,0.5)]">Cuba Semula</button>
+                </div>
+            `;
+            loader.classList.remove('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+        }
+
+        // Helper: Ekstrak jumlah angka bagi medan tertentu dengan sokongan variasi nama lajur
+        function extractValue(row, possibleKeys) {
+            for (let key of possibleKeys) {
+                if (row[key] !== undefined) return row[key];
+            }
+            return '';
+        }
+
+        // Fungsi Kemaskini Paparan (Scorecard & Jadual)
+        function updateUI() {
+            // Kira Jumlah dengan mengambil kira variasi nama lajur dari pelbagai fail yang dimuat naik
+            let pdt = 0, pdp = 0, peranti = 0;
+            
+            filteredData.forEach(item => {
+                const valPdt = extractValue(item, ['PDT', 'PENTADBIRAN FASA 1', 'PENTADBIRAN FASA 2', 'BILANGAN KOMPUTER PERIBADI', 'JUMLAH KOMPUTER']);
+                const valPdp = extractValue(item, ['PDP', 'PDP FASA 1', 'PDP FASA 2', 'PDP FASA 3', 'PDP FASA 4', 'BIL NOTEBOOK']);
+                const valPeranti = extractValue(item, ['PERANTI GURU', 'PERANTI GURU FASA 1', 'PERANTI GURU FASA 2', 'BIL PERANTI BARU']);
+                
+                // Gunakan Regex untuk ambil nombor dari string (e.g. "F1" tidak dikira, "20" dikira)
+                const numPdt = parseInt(String(valPdt).replace(/[^0-9]/g, ''), 10) || 0;
+                const numPdp = parseInt(String(valPdp).replace(/[^0-9]/g, ''), 10) || 0;
+                const numPeranti = parseInt(String(valPeranti).replace(/[^0-9]/g, ''), 10) || 0;
+
+                pdt += numPdt;
+                pdp += numPdp;
+                peranti += numPeranti;
+            });
+
+            // Kemaskini Dom Scorecard
+            document.getElementById('score-pdt').innerText = pdt;
+            document.getElementById('score-pdp').innerText = pdp;
+            document.getElementById('score-peranti').innerText = peranti;
+            document.getElementById('record-count').innerText = filteredData.length;
+
+            // Kemaskini Dom Jadual
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+
+            if (filteredData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-gray-500 font-medium">Tiada data yang sepadan dengan carian anda.</td></tr>`;
+            } else {
+                filteredData.forEach(row => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-gray-200/50 transition-colors border-b border-gray-300/50 last:border-0";
+                    
+                    // Ekstrak data berdasarkan variasi pengepala fail berbeza
+                    const kod = extractValue(row, ['KOD SEKOLAH', 'KODSEKOLAH']) || '-';
+                    const nama = extractValue(row, ['NAMA SEKOLAH', 'SEKOLAH', 'NAMASEKOLAH']) || '-';
+                    const guruIct = extractValue(row, ['NAMA GURU PENYELARAS ICT', 'NAMA PIC']) || '-';
+                    const ptis = extractValue(row, ['NAMA PTIS SELIAAN', 'NAMA PTIS']) || '-';
+                    const sPdt = extractValue(row, ['PDT', 'PENTADBIRAN FASA 1', 'PENTADBIRAN FASA 2', 'BILANGAN KOMPUTER PERIBADI', 'JUMLAH KOMPUTER']) || '0';
+                    const sPdp = extractValue(row, ['PDP', 'PDP FASA 1', 'PDP FASA 2', 'PDP FASA 3', 'PDP FASA 4', 'BIL NOTEBOOK']) || '0';
+                    const sPeranti = extractValue(row, ['PERANTI GURU', 'PERANTI GURU FASA 1', 'PERANTI GURU FASA 2', 'BIL PERANTI BARU']) || '0';
+
+                    tr.innerHTML = `
+                        <td class="p-4 text-sm font-bold text-blue-600 whitespace-nowrap">${kod}</td>
+                        <td class="p-4 text-sm font-medium text-gray-800">${nama}</td>
+                        <td class="p-4 text-sm text-gray-600">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="user" class="w-4 h-4 text-gray-400"></i>
+                                ${guruIct}
+                            </div>
+                        </td>
+                        <td class="p-4 text-sm text-gray-600">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="users" class="w-4 h-4 text-gray-400"></i>
+                                ${ptis}
+                            </div>
+                        </td>
+                        <td class="p-4 text-sm text-gray-600 text-center font-semibold bg-blue-50/30">${sPdt}</td>
+                        <td class="p-4 text-sm text-gray-600 text-center font-semibold bg-emerald-50/30">${sPdp}</td>
+                        <td class="p-4 text-sm text-gray-600 text-center font-semibold bg-purple-50/30">${sPeranti}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // Re-init lucide icons for newly added DOM elements
+            lucide.createIcons();
+        }
+
+        // Fungsi Tapis Data
+        function handleFilter() {
+            const kodSekolah = document.getElementById('filter-kod').value.toLowerCase();
+            const namaSekolah = document.getElementById('filter-nama').value.toLowerCase();
+            const penyelaras = document.getElementById('filter-penyelaras').value.toLowerCase();
+            const ptis = document.getElementById('filter-ptis').value.toLowerCase();
+            const inputPdt = document.getElementById('filter-pdt').value;
+            const inputPdp = document.getElementById('filter-pdp').value;
+            const inputPeranti = document.getElementById('filter-peranti').value;
+
+            filteredData = rawData.filter(item => {
+                const valKod = (extractValue(item, ['KOD SEKOLAH', 'KODSEKOLAH']) || '').toLowerCase();
+                const valNama = (extractValue(item, ['NAMA SEKOLAH', 'SEKOLAH', 'NAMASEKOLAH']) || '').toLowerCase();
+                const valIct = (extractValue(item, ['NAMA GURU PENYELARAS ICT', 'NAMA PIC']) || '').toLowerCase();
+                const valPtis = (extractValue(item, ['NAMA PTIS SELIAAN', 'NAMA PTIS']) || '').toLowerCase();
+                
+                const valPdt = extractValue(item, ['PDT', 'PENTADBIRAN FASA 1', 'PENTADBIRAN FASA 2', 'BILANGAN KOMPUTER PERIBADI', 'JUMLAH KOMPUTER']);
+                const valPdp = extractValue(item, ['PDP', 'PDP FASA 1', 'PDP FASA 2', 'PDP FASA 3', 'PDP FASA 4', 'BIL NOTEBOOK']);
+                const valPeranti = extractValue(item, ['PERANTI GURU', 'PERANTI GURU FASA 1', 'PERANTI GURU FASA 2', 'BIL PERANTI BARU']);
+
+                const matchKod = valKod.includes(kodSekolah);
+                const matchNama = valNama.includes(namaSekolah);
+                const matchPenyelaras = valIct.includes(penyelaras);
+                const matchPtis = valPtis.includes(ptis);
+                
+                const matchPdt = inputPdt === '' || String(valPdt).includes(inputPdt);
+                const matchPdp = inputPdp === '' || String(valPdp).includes(inputPdp);
+                const matchPeranti = inputPeranti === '' || String(valPeranti).includes(inputPeranti);
+
+                return matchKod && matchNama && matchPdp && matchPdt && matchPeranti && matchPenyelaras && matchPtis;
+            });
+
+            updateUI();
+        }
+
+        // Fungsi Muat Turun Data ke Excel / CSV
+        function downloadExcel() {
+            if (filteredData.length === 0) return;
+            
+            const headers = ["KOD SEKOLAH", "NAMA SEKOLAH", "NAMA GURU PENYELARAS ICT", "NAMA PTIS SELIAAN", "PDT", "PDP", "PERANTI GURU"];
+            let csvContent = headers.join(",") + "\n";
+            
+            filteredData.forEach(row => {
+                const kod = extractValue(row, ['KOD SEKOLAH', 'KODSEKOLAH']);
+                const nama = extractValue(row, ['NAMA SEKOLAH', 'SEKOLAH', 'NAMASEKOLAH']);
+                const guruIct = extractValue(row, ['NAMA GURU PENYELARAS ICT', 'NAMA PIC']);
+                const ptis = extractValue(row, ['NAMA PTIS SELIAAN', 'NAMA PTIS']);
+                const sPdt = extractValue(row, ['PDT', 'PENTADBIRAN FASA 1', 'PENTADBIRAN FASA 2', 'BILANGAN KOMPUTER PERIBADI', 'JUMLAH KOMPUTER']);
+                const sPdp = extractValue(row, ['PDP', 'PDP FASA 1', 'PDP FASA 2', 'PDP FASA 3', 'PDP FASA 4', 'BIL NOTEBOOK']);
+                const sPeranti = extractValue(row, ['PERANTI GURU', 'PERANTI GURU FASA 1', 'PERANTI GURU FASA 2', 'BIL PERANTI BARU']);
+
+                const rowData = [kod, nama, guruIct, ptis, sPdt, sPdp, sPeranti].map(cell => {
+                    let formatted = cell || '';
+                    if (formatted.includes(',')) {
+                        formatted = `"${formatted}"`;
+                    }
+                    return formatted;
+                });
+                csvContent += rowData.join(",") + "\n";
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", "Maklumat_Eksport_Sistem_Kuantan.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Event Listeners Untuk Penapis Carian
+        const inputs = document.querySelectorAll('input[type="text"], input[type="number"]');
+        inputs.forEach(input => {
+            input.addEventListener('input', handleFilter);
+        });
+
+        // Event Listeners Untuk Butang Muat Turun
+        document.getElementById('btn-download').addEventListener('click', downloadExcel);
+
+        // Event Listener Untuk Muat Naik Fail CSV Baru (File Input)
+        document.getElementById('csv-upload').addEventListener('change', function(e) {
+            const file = e.target.files;
+            if (!file) return;
+            
+            // Tunjukkan loading ketika memproses
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('loading').classList.remove('hidden');
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const text = evt.target.result;
+                processCSVData(text);
+            };
+            reader.onerror = function() {
+                showError("Gagal membaca fail tersebut. Sila cuba lagi.");
+            };
+            reader.readAsText(file);
+        });
+
+        // Mulakan proses memuatkan data lalai setelah muka surat sedia
+        window.addEventListener('DOMContentLoaded', loadDataFromUrl);
+
+    </script>
+</body>
+</html>
